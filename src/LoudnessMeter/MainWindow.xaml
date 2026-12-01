@@ -1,0 +1,228 @@
+<Window x:Class="LoudnessMeter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:LoudnessMeter.Controls"
+        Title="响度计 · LUFS"
+        Width="820" Height="608"
+        MinWidth="720" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#0A0C10"
+        Foreground="#E6EDF3"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <Style x:Key="GhostButton" TargetType="Button">
+            <Setter Property="Background" Value="#171D26"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="BorderBrush" Value="#28313E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#222A36"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#2B3543"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Background" Value="#35D0A5"/>
+            <Setter Property="Foreground" Value="#062018"/>
+            <Setter Property="BorderBrush" Value="#35D0A5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#4BE0B6"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#2AB98F"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ToggleChip" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="#8B97A5"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="bd" Background="#171D26" BorderBrush="#28313E" BorderThickness="1"
+                                CornerRadius="7" Padding="13,7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#222A36"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#1C3A33"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#2E6D5C"/>
+                                <Setter Property="Foreground" Value="#5FE3BC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CardLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#6C7885"/>
+        </Style>
+
+        <Style x:Key="CardUnit" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Foreground" Value="#4A5563"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="5,0,0,7"/>
+        </Style>
+
+        <Style x:Key="BigValue" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="30"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="LineHeight" Value="34"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition x:Name="GraphRow" Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="响度计" FontSize="17" FontWeight="SemiBold" Foreground="#F0F4F8"/>
+                <TextBlock Text="EBU R128 · BS.1770-4 · 环回抓取默认输出设备"
+                           FontSize="11" Foreground="#5C6874" Margin="12,5,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <ToggleButton x:Name="CompChip" Content="音量补偿" Style="{StaticResource ToggleChip}"
+                              IsChecked="True" Click="CompChip_Click"
+                              ToolTip="按端点音量分贝数反向增益，使读数与系统音量滑块无关"/>
+                <ToggleButton x:Name="TopmostChip" Content="窗口置顶" Style="{StaticResource ToggleChip}"
+                              Margin="8,0,0,0" Click="TopmostChip_Click"/>
+                <Button x:Name="CollapseBtn" Content="收起" Style="{StaticResource GhostButton}"
+                        Margin="8,0,0,0" Click="CollapseBtn_Click"
+                        ToolTip="收起后只保留数值，窗口高度缩小"/>
+                <Button x:Name="ResetBtn" Content="重置积分" Style="{StaticResource GhostButton}"
+                        Margin="8,0,0,0" Click="ResetBtn_Click"/>
+                <Button x:Name="StartBtn" Content="开始测量" Style="{StaticResource PrimaryButton}"
+                        Margin="8,0,0,0" Click="StartBtn_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#111721" CornerRadius="10" BorderBrush="#202833"
+                    BorderThickness="1" Padding="14,11" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="M 瞬时" Style="{StaticResource CardLabel}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                        <TextBlock x:Name="MVal" Text="—" Style="{StaticResource BigValue}" Foreground="#35D0A5"/>
+                        <TextBlock Text="LUFS" Style="{StaticResource CardUnit}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Background="#111721" CornerRadius="10" BorderBrush="#202833"
+                    BorderThickness="1" Padding="14,11" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="S 短时 · 3s" Style="{StaticResource CardLabel}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                        <TextBlock x:Name="SVal" Text="—" Style="{StaticResource BigValue}" Foreground="#4C9AFF"/>
+                        <TextBlock Text="LUFS" Style="{StaticResource CardUnit}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Background="#111721" CornerRadius="10" BorderBrush="#202833"
+                    BorderThickness="1" Padding="14,11" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="I 整体 · 门限积分" Style="{StaticResource CardLabel}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                        <TextBlock x:Name="IVal" Text="—" Style="{StaticResource BigValue}" Foreground="#E8B04B"/>
+                        <TextBlock Text="LUFS" Style="{StaticResource CardUnit}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="3" Background="#111721" CornerRadius="10" BorderBrush="#202833"
+                    BorderThickness="1" Padding="14,11">
+                <StackPanel>
+                    <TextBlock Text="TP 真峰值 · 保持" Style="{StaticResource CardLabel}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                        <TextBlock x:Name="TPVal" Text="—" Style="{StaticResource BigValue}" Foreground="#FF6B5E"/>
+                        <TextBlock Text="dBTP" Style="{StaticResource CardUnit}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <ctrl:MeterBar Grid.Row="2" x:Name="Meter" Height="58" Margin="0,14,0,0"
+                       ToolTip="读数会随系统音量变化，测量时建议把音量设为 100%"/>
+
+        <ctrl:HistoryGraph Grid.Row="3" x:Name="Graph" Margin="0,10,0,0"/>
+
+        <Grid Grid.Row="4" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="#39424E" VerticalAlignment="Center"/>
+                <TextBlock x:Name="StatusText" Text="未开始" Margin="8,0,0,0" FontSize="11.5"
+                           Foreground="#8A96A3" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ElapsedText" Text="" Margin="14,0,0,0" FontSize="11.5"
+                           Foreground="#4E5A67" VerticalAlignment="Center"/>
+                <TextBlock x:Name="VolumeText" Text="" Margin="14,0,0,0" FontSize="11.5"
+                           Foreground="#4E5A67" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock x:Name="DeviceText" HorizontalAlignment="Right" FontSize="11.5"
+                       Foreground="#4E5A67" VerticalAlignment="Center"/>
+        </Grid>
+    </Grid>
+</Window>

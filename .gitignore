@@ -1,0 +1,38 @@
+# Build output
+bin/
+obj/
+dist/
+publish/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# WinUI / MSIX tooling leftovers
+AppPackages/
+BundleArtifacts/
+*.appx
+*.msix
+*.msixbundle
+*.appxbundle
+
+# Test scratch files produced by the diagnostic modes
+_*.png
+_*.png.txt
+*.tmp
+
+# Tooling caches
+__pycache__/
+*.pyc
+
+# WorkBuddy project data (local only, not part of the product)
+.workbuddy/
+
+# OS noise
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="LoudnessMeter.UI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:LoudnessMeter.UI.Controls"
+    Title="响度计">
+
+    <Grid x:Name="RootGrid" Background="Transparent" IsTabStop="True">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Padding="18,0,0,0" Background="Transparent">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+                <Image x:Name="AppIcon" Width="18" Height="18" VerticalAlignment="Center"
+                       IsHitTestVisible="False" Visibility="Collapsed" />
+                <TextBlock Text="响度计" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                <TextBlock x:Name="Subtitle" Text="EBU R128 · ITU-R BS.1770-4" FontSize="12"
+                           VerticalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid x:Name="ContentGrid" Grid.Row="1" Padding="20,0,20,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                    <ToggleButton x:Name="TopmostToggle" Content="置顶" Click="TopmostToggle_Click" />
+                    <Button x:Name="CollapseButton" Content="收起" Click="CollapseButton_Click" />
+                    <Button x:Name="ResetButton" Content="重置积分" Click="ResetButton_Click" />
+                    <Button x:Name="StartButton" Content="开始测量" Style="{StaticResource AccentButtonStyle}"
+                            Click="StartButton_Click" />
+                    <DropDownButton x:Name="ThemeButton" Content="跟随系统">
+                        <DropDownButton.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <RadioMenuFlyoutItem x:Name="ThemeSystemItem" Text="跟随系统" GroupName="theme"
+                                                     Click="ThemeItem_Click" />
+                                <RadioMenuFlyoutItem x:Name="ThemeLightItem" Text="浅色" GroupName="theme"
+                                                     Click="ThemeItem_Click" />
+                                <RadioMenuFlyoutItem x:Name="ThemeDarkItem" Text="深色" GroupName="theme"
+                                                     Click="ThemeItem_Click" />
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                </StackPanel>
+            </Grid>
+
+            <Grid x:Name="CardsGrid" Grid.Row="1" Margin="0,12,0,0" ColumnSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="CardM" Grid.Column="0" Style="{StaticResource MetricCardStyle}"
+                        ToolTipService.ToolTip="瞬时响度（Momentary，M）：最近 400 ms 的响度，每 100 ms 刷新一次">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="瞬时响度" Style="{StaticResource MetricLabelStyle}" />
+                            <TextBlock x:Name="SpecM" Text="M · 400 ms"
+                                       Style="{StaticResource MetricLabelSpecStyle}" />
+                        </StackPanel>
+                        <StackPanel x:Name="RowM" Orientation="Horizontal" Margin="0,2,0,0">
+                            <TextBlock x:Name="MomentaryValue" Text="—" FontSize="34" FontWeight="SemiBold"
+                                       FontFamily="Segoe UI Variable Display"
+                                       Style="{StaticResource MetricValueNeutralStyle}" />
+                            <TextBlock x:Name="UnitM" Text="LUFS" Style="{StaticResource MetricUnitStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="CardS" Grid.Column="1" Style="{StaticResource MetricCardStyle}"
+                        ToolTipService.ToolTip="短期响度（Short-term，S）：最近 3 秒的响度，用于判断段落整体的响度水平">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="短期响度" Style="{StaticResource MetricLabelStyle}" />
+                            <TextBlock x:Name="SpecS" Text="S · 3 s"
+                                       Style="{StaticResource MetricLabelSpecStyle}" />
+                        </StackPanel>
+                        <StackPanel x:Name="RowS" Orientation="Horizontal" Margin="0,2,0,0">
+                            <TextBlock x:Name="ShortTermValue" Text="—" FontSize="34" FontWeight="SemiBold"
+                                       FontFamily="Segoe UI Variable Display"
+                                       Style="{StaticResource MetricValueNeutralStyle}" />
+                            <TextBlock x:Name="UnitS" Text="LUFS" Style="{StaticResource MetricUnitStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="CardI" Grid.Column="2" Style="{StaticResource MetricCardStyle}"
+                        ToolTipService.ToolTip="整体响度（Integrated，I）：从开始测量到现在的累计响度，按 BS.1770 双门限积分，跳过静音段与明显低于平均的部分">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="整体响度" Style="{StaticResource MetricLabelStyle}" />
+                            <TextBlock x:Name="SpecI" Text="I · 门限积分"
+                                       Style="{StaticResource MetricLabelSpecStyle}" />
+                        </StackPanel>
+                        <StackPanel x:Name="RowI" Orientation="Horizontal" Margin="0,2,0,0">
+                            <TextBlock x:Name="IntegratedValue" Text="—" FontSize="34" FontWeight="SemiBold"
+                                       FontFamily="Segoe UI Variable Display"
+                                       Style="{StaticResource MetricValueNeutralStyle}" />
+                            <TextBlock x:Name="UnitI" Text="LUFS" Style="{StaticResource MetricUnitStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="CardTp" Grid.Column="3" Style="{StaticResource MetricCardStyle}"
+                        ToolTipService.ToolTip="真峰值（True Peak，TP）：重建采样点之间的峰值，超过 0 dBTP 即可能削波，交付一般要求不超过 -1 dBTP">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="真峰值" Style="{StaticResource MetricLabelStyle}" />
+                            <TextBlock x:Name="SpecTp" Text="TP · 4× 过采样"
+                                       Style="{StaticResource MetricLabelSpecStyle}" />
+                        </StackPanel>
+                        <StackPanel x:Name="RowTp" Orientation="Horizontal" Margin="0,2,0,0">
+                            <TextBlock x:Name="TruePeakValue" Text="—" FontSize="34" FontWeight="SemiBold"
+                                       FontFamily="Segoe UI Variable Display"
+                                       Style="{StaticResource MetricValueNeutralStyle}" />
+                            <TextBlock x:Name="UnitTp" Text="dBTP" Style="{StaticResource MetricUnitStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border x:Name="MeterCard" Grid.Row="2" Margin="0,12,0,0" Style="{StaticResource MetricCardStyle}" Padding="16,10,16,6">
+                <StackPanel Spacing="0">
+                    <TextBlock Text="响度区间" Style="{StaticResource MetricLabelStyle}" />
+                    <controls:MeterBar x:Name="Meter" Height="44" />
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="GraphCard" Grid.Row="3" Margin="0,12,0,0" Style="{StaticResource MetricCardStyle}" Padding="16,12,16,12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="响度历史 · 90 秒" Style="{StaticResource MetricLabelStyle}" />
+                    <controls:HistoryGraph x:Name="Graph" Grid.Row="1" MinHeight="92" Margin="0,4,0,0" />
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="4" Margin="2,12,2,0" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{ThemeResource StatusIdleBrush}" />
+                    <TextBlock x:Name="StatusText" Text="未开始" FontSize="12"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="ElapsedText" Text="" FontSize="12"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    <TextBlock x:Name="VolumeText" Text="" FontSize="12"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBlock x:Name="DeviceText" Grid.Column="1" Text="" FontSize="12" VerticalAlignment="Center"
+                           HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"
+                           Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

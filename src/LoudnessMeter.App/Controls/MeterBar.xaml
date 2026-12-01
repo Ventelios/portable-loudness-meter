@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="LoudnessMeter.UI.Controls.MeterBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Canvas x:Name="Layer" Height="44" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+
+        <Border x:Name="Track" Canvas.Top="8" Height="12" CornerRadius="6"
+                Background="{ThemeResource MeterTrackBrush}"
+                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                BorderThickness="1" />
+
+        <Border x:Name="WarnZone" Canvas.Top="8" Height="12"
+                Background="{ThemeResource MeterZoneWarnBrush}" />
+        <Border x:Name="HotZone" Canvas.Top="8" Height="12" CornerRadius="0,6,6,0"
+                Background="{ThemeResource MeterZoneHotBrush}" />
+
+        <Border x:Name="FillGood" Canvas.Top="8" Height="12" CornerRadius="6"
+                Background="{ThemeResource MeterFillGoodBrush}" Visibility="Collapsed" />
+        <Border x:Name="FillWarn" Canvas.Top="8" Height="12" CornerRadius="6"
+                Background="{ThemeResource MeterFillWarnBrush}" Visibility="Collapsed" />
+        <Border x:Name="FillHot" Canvas.Top="8" Height="12" CornerRadius="6"
+                Background="{ThemeResource MeterFillHotBrush}" Visibility="Collapsed" />
+
+        <Rectangle x:Name="TickBroadcast" Canvas.Top="8" Width="1" Height="12" Fill="{ThemeResource MeterTickBrush}" />
+        <Rectangle x:Name="TickStream" Canvas.Top="8" Width="1" Height="12" Fill="{ThemeResource MeterTickBrush}" />
+        <Rectangle x:Name="TickLoud" Canvas.Top="8" Width="1" Height="12" Fill="{ThemeResource MeterTickBrush}" />
+
+        <Rectangle x:Name="Marker" Canvas.Top="4" Width="2" Height="20" RadiusX="1" RadiusY="1"
+                   Fill="{ThemeResource TextFillColorPrimaryBrush}" Visibility="Collapsed" />
+
+        <TextBlock x:Name="LabelBroadcast" Text="-23" Canvas.Top="26" Width="40"
+                   FontSize="11" TextAlignment="Center"
+                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+        <TextBlock x:Name="LabelStream" Text="-14" Canvas.Top="26" Width="40"
+                   FontSize="11" TextAlignment="Center"
+                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+        <TextBlock x:Name="LabelLoud" Text="-9" Canvas.Top="26" Width="40"
+                   FontSize="11" TextAlignment="Center"
+                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+
+    </Canvas>
+</UserControl>
